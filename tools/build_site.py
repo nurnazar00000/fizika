@@ -80,3 +80,10 @@ i=H.index('<meta name="claude:search"');H=H[:i]+'<meta name="robots" content="no
 hr('<script src="app.js"></script>','<script src="vendor/supabase.js"></script>\n<script src="backend.js?v=%s"></script>'%v)
 hr('</style>\n</head>','.gate{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}.gcard{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:28px 24px;width:min(100%,420px);display:flex;flex-direction:column;gap:16px}.gcard h1{font-size:32px;letter-spacing:-.024em;line-height:1.1}.gcard .uin{font-size:16px;color:var(--ink)}.gcard .lnk{min-height:40px}input[type=password]{background:var(--fill);border:0;border-radius:11px}.gerr{color:var(--redT);font-size:14px}.gerr:empty{display:none}\n</style>\n</head>')
 (out/'index.html').write_text(H,'utf8')
+# картинки условий и решений: в Claude это загрузки /_blob/<id>, здесь файлы b/<id>.webp
+import re
+lost=set()
+for f in sorted((src/'d').glob('*.json'))+sorted((src/'sol').glob('*.json')):
+    t=f.read_text('utf8'); ids=set(re.findall(r'/_blob/([0-9a-f]{32})',t)); lost|={i for i in ids if not (out/'b'/(i+'.webp')).exists()}
+    (out/f.parent.name).mkdir(exist_ok=True); (out/f.parent.name/f.name).write_text(re.sub(r'/_blob/([0-9a-f]{32})',r'b/\1.webp',t),'utf8')
+print('нет картинок:',len(lost),sorted(lost)[:5])
